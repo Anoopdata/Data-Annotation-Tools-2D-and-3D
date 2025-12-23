@@ -1,0 +1,327 @@
+# 📘 CVAT Installation Guide (Easy Local Setup)
+
+This guide explains how to **install and run CVAT locally** on **Ubuntu, Windows, or macOS** using **Docker**.
+No deep Docker knowledge is required.
+
+---
+
+## 🔧 Prerequisites (All Systems)
+
+Before starting, make sure you have:
+* Internet connection
+* Administrator access
+* **Google Chrome** (only supported browser)
+* **Docker & Docker Compose**
+* **Git**
+
+---
+
+# 🐧 Ubuntu 22.04 / 20.04 (Recommended)
+
+## Step 1: Open Terminal
+
+Press **Ctrl + Alt + T**
+
+---
+
+## Step 2: Install Docker & Docker Compose
+
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl
+
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+  -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
+https://download.docker.com/linux/ubuntu \
+$(. /etc/os-release && echo $VERSION_CODENAME) stable" | \
+sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+```
+
+### (Optional but Recommended)
+
+Allow Docker without `sudo`:
+
+```bash
+sudo groupadd docker
+sudo usermod -aG docker $USER
+```
+
+➡️ **Logout & Login again**
+
+---
+
+## Step 3: Install Google Chrome
+
+```bash
+sudo curl https://dl-ssl.google.com/linux/linux_signing_key.pub \
+  -o /etc/apt/trusted.gpg.d/google.asc
+
+sudo sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" \
+  > /etc/apt/sources.list.d/google-chrome.list'
+
+sudo apt update
+sudo apt install -y google-chrome-stable
+```
+
+---
+
+## Step 4: Download CVAT Source Code
+
+```bash
+git clone https://github.com/cvat-ai/cvat
+cd cvat
+```
+
+---
+
+## Step 5: Start CVAT (First Time)
+
+```bash
+docker compose up -d
+```
+
+⏳ This may take **5–15 minutes** the first time.
+
+---
+
+## Step 6: Create Admin User
+
+```bash
+docker exec -it cvat_server bash -ic \
+'python3 ~/manage.py createsuperuser'
+```
+
+Enter:
+
+* Username
+* Email (optional)
+* Password
+
+---
+
+## Step 7: Open CVAT
+
+Open **Google Chrome** and go to:
+
+```
+http://localhost:8080
+```
+
+Login using the admin credentials 🎉
+
+---
+
+# 🪟 Windows 10 / 11 (Using WSL2)
+
+## Step 1: Install WSL2
+
+Follow Microsoft guide:
+
+> [https://learn.microsoft.com/windows/wsl/install](https://learn.microsoft.com/windows/wsl/install)
+
+Install **Ubuntu** from Microsoft Store.
+
+---
+
+## Step 2: Install Docker Desktop
+
+* Download: [https://www.docker.com/products/docker-desktop/](https://www.docker.com/products/docker-desktop/)
+* Enable **WSL2 backend**
+* Enable Ubuntu under **Settings → Resources → WSL Integration**
+
+---
+
+## Step 3: Install Git
+
+Download from:
+
+> [https://git-scm.com/download/win](https://git-scm.com/download/win)
+> (Keep default options)
+
+---
+
+## Step 4: Install Google Chrome
+
+> [https://www.google.com/chrome/](https://www.google.com/chrome/)
+
+---
+
+## Step 5: Open Ubuntu Terminal (WSL)
+
+Run:
+
+```bash
+git clone https://github.com/cvat-ai/cvat
+cd cvat
+docker compose up -d
+```
+
+---
+
+## Step 6: Create Admin User
+
+```bash
+sudo docker exec -it cvat_server bash -ic \
+'python3 ~/manage.py createsuperuser'
+```
+
+---
+
+## Step 7: Access CVAT
+
+Open Chrome →
+
+```
+http://localhost:8080
+```
+
+---
+
+# 🍎 macOS (Mojave or Newer)
+
+## Step 1: Install Docker Desktop
+
+Download:
+
+> [https://www.docker.com/products/docker-desktop/](https://www.docker.com/products/docker-desktop/)
+
+---
+
+## Step 2: Install Git
+
+Run in Terminal:
+
+```bash
+git --version
+```
+
+If missing, macOS will prompt installation.
+
+---
+
+## Step 3: Install Google Chrome
+
+> [https://www.google.com/chrome/](https://www.google.com/chrome/)
+
+---
+
+## Step 4: Download CVAT
+
+```bash
+git clone https://github.com/cvat-ai/cvat
+cd cvat
+docker compose up -d
+```
+
+---
+
+## Step 5: Create Admin User
+
+```bash
+docker exec -it cvat_server bash -ic \
+'python3 ~/manage.py createsuperuser'
+```
+
+---
+
+## Step 6: Open CVAT
+
+Open Chrome →
+
+```
+http://localhost:8080
+```
+
+---
+
+# 🔍 Health Check (Optional)
+
+Check if CVAT is running correctly:
+
+```bash
+docker exec -t cvat_server python manage.py health_check
+```
+
+Expected result:
+
+```
+... working
+```
+
+---
+
+# ⏹ Stop CVAT
+
+```bash
+docker compose down
+```
+
+---
+
+# 🌐 Access from Another Computer
+
+```bash
+export CVAT_HOST=<YOUR_IP_OR_DOMAIN>
+docker compose up -d
+```
+
+---
+
+# 🔐 Enable HTTPS (Production)
+
+```bash
+export CVAT_HOST=yourdomain.com
+export ACME_EMAIL=your@email.com
+
+docker compose \
+-f docker-compose.yml \
+-f docker-compose.https.yml up -d
+```
+
+➡️ Ports **80 & 443 must be open**
+
+---
+
+# 🧠 Common Issues
+
+### CVAT Not Opening?
+
+* Wait a few minutes
+* Check logs:
+
+```bash
+docker compose logs
+```
+
+### Low Disk Space Error?
+
+```bash
+export CVAT_HEALTH_DISK_USAGE_MAX=90
+```
+
+---
+
+# ✅ Summary (Quick Start)
+
+```bash
+git clone https://github.com/cvat-ai/cvat
+cd cvat
+docker compose up -d
+docker exec -it cvat_server bash -ic \
+'python3 ~/manage.py createsuperuser'
+```
+
+Open:
+
+```
+http://localhost:8080
+```
+
+---
